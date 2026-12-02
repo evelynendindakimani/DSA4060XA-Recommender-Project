@@ -12,12 +12,14 @@ def load_data():
     st.info("Downloading sample data... (this takes 10 seconds)")
     
     from datasets import load_dataset
-    dataset = load_dataset("recmeapp/mobilerec", data_dir="interactions", split="train")
-    inter = dataset.to_pandas().sample(n=50_000, random_state=42)
+    # We use split="train[:50000]" to ONLY download 50,000 rows, saving memory!
+    dataset = load_dataset("recmeapp/mobilerec", data_dir="interactions", split="train[:50000]")
+    inter = dataset.to_pandas()
     
     meta_dataset = load_dataset("recmeapp/mobilerec", data_dir="app_meta", split="train")
     meta = meta_dataset.to_pandas()
     
+      
     return inter, meta
 
 inter, meta = load_data()
