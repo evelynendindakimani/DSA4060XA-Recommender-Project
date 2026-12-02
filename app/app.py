@@ -8,8 +8,8 @@ st.caption("DSA 4060XA — Individual Project | MobileRec dataset")
 
 @st.cache_data
 def load_data():
-    inter = pd.read_csv("data/app_sample_interactions.csv")
-    meta  = pd.read_csv("data/app_sample_meta.csv")
+    inter = pd.read_csv("app_sample_interactions.csv")
+    meta  = pd.read_csv("app_sample_meta.csv")
     return inter, meta
 
 inter, meta = load_data()
@@ -20,9 +20,8 @@ user_id = st.sidebar.selectbox("Pick a user", users[:200])
 model_choice = st.sidebar.radio("Model", ["Popularity baseline", "Personalized (category-based)"])
 
 hist = inter[inter["uid"] == user_id].merge(meta, on="app_package", how="left")
-st.subheader(f"User {user_id} — history ({len(hist)} apps)")
-st.dataframe(hist[["app_name", "app_category", "rating"]].head(20), use_container_width=True)
-
+st.subheader(f"User {user_id} — history ({len(hist)} apps)")  
+st.dataframe(hist[["app_category", "rating"]].head(20), use_container_width=True)
 @st.cache_data
 def popularity_topk(k=10):
     pop = inter.groupby("app_package").size().sort_values(ascending=False).head(k)
