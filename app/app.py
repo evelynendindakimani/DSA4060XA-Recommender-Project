@@ -8,8 +8,16 @@ st.caption("DSA 4060XA — Individual Project | MobileRec dataset")
 
 @st.cache_data
 def load_data():
-    inter = pd.read_csv("app_sample_interactions.csv")
-    meta  = pd.read_csv("app_sample_meta.csv")
+    # This magically downloads the sample data directly from Hugging Face!
+    st.info("Downloading sample data... (this takes 10 seconds)")
+    
+    from datasets import load_dataset
+    dataset = load_dataset("recmeapp/mobilerec", data_dir="interactions", split="train")
+    inter = dataset.to_pandas().sample(n=50_000, random_state=42)
+    
+    meta_dataset = load_dataset("recmeapp/mobilerec", data_dir="app_meta", split="train")
+    meta = meta_dataset.to_pandas()
+    
     return inter, meta
 
 inter, meta = load_data()
@@ -20,8 +28,12 @@ user_id = st.sidebar.selectbox("Pick a user", users[:200])
 model_choice = st.sidebar.radio("Model", ["Popularity baseline", "Personalized (category-based)"])
 
 hist = inter[inter["uid"] == user_id].merge(meta, on="app_package", how="left")
-st.subheader(f"User {user_id} — history ({len(hist)} apps)")  
-st.dataframe(hist[["app_category", "rating"]].head(20), use_container_width=True)
+st.subheader(f"User {user_id} — history ({len(hist)} apps)")
+
+# We only display columns we know exist in the interaction file
+display_cols = ["app_category", "rating"]
+st.dataframe(hist[display_cols].head(20), use_container_width=True)
+
 @st.cache_data
 def popularity_topk(k=10):
     pop = inter.groupby("app_package").size().sort_values(ascending=False).head(k)
@@ -35,10 +47,12 @@ def personalized_topk(user_id, k=10):
     user_cats = meta[meta["app_package"].isin(seen)]["app_category"].value_counts()
     if user_cats.empty:
         return popularity_topk(k)
+    
     top_cats = user_cats.head(3).index.tolist()
     cand = meta[(~meta["app_package"].isin(seen)) & (meta["app_category"].isin(top_cats))].copy()
     if cand.empty:
         return popularity_topk(k)
+        
     cand = cand.sample(min(k, len(cand)), random_state=42)
     cand["reason"] = "Matches your top category: " + cand["app_category"]
     return cand[["app_package", "app_name", "app_category", "avg_rating", "reason"]]
