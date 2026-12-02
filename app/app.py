@@ -33,8 +33,8 @@ hist = inter[inter["uid"] == user_id].merge(meta, on="app_package", how="left")
 st.subheader(f"User {user_id} — history ({len(hist)} apps)")
 
 # We only display columns we know exist in the interaction file
-display_cols = ["app_category", "rating"]
-st.dataframe(hist[display_cols].head(20), use_container_width=True)
+display_cols = ["rating"]
+st.write(hist)
 
 @st.cache_data
 def popularity_topk(k=10):
