@@ -29,10 +29,11 @@ This project uses the **MobileRec** dataset (`recmeapp/mobilerec`) hosted on Hug
   * `app_sample_meta.csv` — Application metadata (`app_package`, `app_name`, `app_category`, `description`, `developer`, `price`, `avg_rating`, `num_reviews`).
   * `app_sample_interactions.csv` — User-item interaction logs (`uid`, `app_package`, `rating`, `review_text`, `formated_date`).
 * **Train/Test Split:** Chronological 80% / 20% split ordered by `formated_date` to prevent temporal data leakage.
+## 3. live demo
+https://dsa4060xa-recommender-project-r4ufmszdl3imjve64bwkhp.streamlit.app/
 
----
 
-## 3. Repository Structure
+## 4. Repository Structure
 
 ```text
 DSA4060XA-Recommender-Project/
